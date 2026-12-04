@@ -64,20 +64,25 @@ Cardputer;** passou nos testes em computador e compila para as duas placas.
   - **resposta de um contato só com `@apelido`:** o que um favorito escreve ao aparelho sem o
     `@apelido` fica só no aparelho, e não vai mais ao último celular que lhe escreveu; a primeira
     mensagem a cada contato leva `(responda com @ana)`; tentativas com nome errado contam no limite;
+    a resposta com o nome da dica chega mesmo quando o apelido tem colchetes, dois-pontos ou mais de
+    25 bytes, e dois apelidos que ficam iguais assim levam o começo do ID (`@ana#1a2b`);
   - **quebras de linha viram espaços** no texto público, para que ninguém forje uma segunda linha
     com outro remetente; linhas da ponte Meshtastic saem como `MT nome@ponte: texto`;
   - **respostas em português** para `!ponte on`, `off`, `local`, `lora`, `reset` e o estado (agora em
     duas mensagens, para caber inteiro);
   - **PIN do Bluetooth:** depois de três pareamentos errados, o aparelho para de aceitar pareamento
-    por dez minutos; depois de seis desde que ligou, só depois de reiniciar;
+    por dez minutos; depois de seis desde que ligou, só depois de reiniciar; a volta de um celular já
+    pareado não zera a contagem, e um celular cujo pareamento o aparelho esqueceu não conta como
+    tentativa;
   - **conexão do aplicativo:** a última conexão Bluetooth livre fica para o aplicativo MeshCore, que
     antes podia ficar de fora com três telefones Bitchat conectados;
   - **enxurradas de pacotes** não param mais a ponte, nem a fazem assinar respostas a pagamentos
-    inventados; depois de 49 dias ligado, as esperas da ponte não voltam mais sozinhas.
+    inventados (nem aos que chegam com data antiga); depois de 49 dias ligado, as esperas da ponte não voltam mais sozinhas.
 - **Hora fora do intervalo:** acertar a hora à mão (Ajustes, `time` no terminal ou o aplicativo)
   recusa uma hora anterior à compilação ou mais de dez anos depois dela, e diz por quê. Antes, um ano
   digitado com dois dígitos ficava guardado e travava a ponte. Uma hora errada que já tenha ficado
-  guardada é corrigida ao acertar a hora certa pelo aplicativo, pelos Ajustes ou pelo GPS.
+  guardada é corrigida ao acertar a hora certa pelos Ajustes, pelo `time` ou pelo GPS; pelo
+  aplicativo, só quando o relógio do aparelho está atrasado (o aplicativo não atrasa o relógio).
 - **Favoritos pela chave inteira:** o recado `@Nome` do Bitchat só vai a um favorito cuja chave
   pública inteira confere (antes, bastavam os 4 primeiros bytes).
 - **Canais apagados:** apagar um canal pela lista do Chat agora o tira do rádio, como já fazia pelos
