@@ -65,19 +65,27 @@ Cardputer;** passou nos testes em computador e compila para as duas placas.
     `@apelido` fica só no aparelho, e não vai mais ao último celular que lhe escreveu; a primeira
     mensagem a cada contato leva `(responda com @ana)`; tentativas com nome errado contam no limite;
     a resposta com o nome da dica chega mesmo quando o apelido tem colchetes, dois-pontos ou mais de
-    25 bytes, e dois apelidos que ficam iguais assim levam o começo do ID (`@ana#1a2b`);
+    25 bytes, e dois apelidos que ficam iguais assim levam o começo do ID (`@ana#1a2b`); vale o nome
+    mais longo (`@Ana Paula SP` chega a `Ana Paula [SP]`, não a `Ana Paula`), e um nome que dois
+    celulares usam, ou que um copiou do outro, não chega a nenhum;
   - **quebras de linha viram espaços** no texto público, para que ninguém forje uma segunda linha
-    com outro remetente; linhas da ponte Meshtastic saem como `MT nome@ponte: texto`;
+    com outro remetente, também os separadores de linha do Unicode e nos apelidos, recados e `sos`;
+    linhas da ponte Meshtastic saem como `MT nome@ponte: texto`; em espera, um texto com quebra de
+    linha não tira mais a ponte da espera;
   - **respostas em português** para `!ponte on`, `off`, `local`, `lora`, `reset` e o estado (agora em
     duas mensagens, para caber inteiro);
   - **PIN do Bluetooth:** depois de três pareamentos errados, o aparelho para de aceitar pareamento
-    por dez minutos; depois de seis desde que ligou, só depois de reiniciar; a volta de um celular já
-    pareado não zera a contagem, e um celular cujo pareamento o aparelho esqueceu não conta como
-    tentativa;
+    por dez minutos; depois de seis desde que ligou, só depois de reiniciar; contam todas as falhas, em
+    qualquer conexão e por mais que o pareamento demore; a volta de um celular já pareado não zera a
+    contagem, e um celular cujo pareamento o aparelho esqueceu não conta como tentativa;
   - **conexão do aplicativo:** a última conexão Bluetooth livre fica para o aplicativo MeshCore, que
     antes podia ficar de fora com três telefones Bitchat conectados;
   - **enxurradas de pacotes** não param mais a ponte, nem a fazem assinar respostas a pagamentos
-    inventados (nem aos que chegam com data antiga); depois de 49 dias ligado, as esperas da ponte não voltam mais sozinhas.
+    inventados (nem aos que chegam com data antiga); um pagamento atrasado segue as regras de um novo,
+    e cada mensagem tem uma resposta só; depois de 49 dias ligado, as esperas da ponte, a lista do
+    `quem` e o recado da casa não voltam mais sozinhos;
+  - **lista de pessoas:** o aparelho que pega o número de conexão de um celular que acabou de sair
+    não tira o lugar dele.
 - **Hora fora do intervalo:** acertar a hora à mão (Ajustes, `time` no terminal ou o aplicativo)
   recusa uma hora anterior à compilação ou mais de dez anos depois dela, e diz por quê. Antes, um ano
   digitado com dois dígitos ficava guardado e travava a ponte. Uma hora errada que já tenha ficado
