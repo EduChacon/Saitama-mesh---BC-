@@ -68,8 +68,11 @@ Cardputer;** passou nos testes em computador e compila para as duas placas.
     25 bytes, e dois apelidos que ficam iguais assim levam o começo do ID (`@ana#1a2b`), que chega só
     àquele celular (a nenhum, se outro tiver nome e começo de ID iguais); sem ele, vale o nome mais
     longo (`@Ana Paula SP` chega a `Ana Paula [SP]`, não a `Ana Paula`); entre dois celulares com
-    esse nome, recebe o que escreveu ao contato, e nenhum quando os dois escreveram (ou nenhum); e o
-    nome mais longo não leva a mensagem quando só um celular de nome mais curto escreveu ao contato;
+    esse nome, recebe o que escreveu ao contato nos últimos 30 minutos, e nenhum quando os dois
+    escreveram (ou nenhum); e o nome mais longo não leva a mensagem quando um celular de nome mais
+    curto escreveu ao contato, mesmo que o de nome mais longo também tenha escrito (vale então o nome
+    com o começo do ID); quem escreveu guarda o lugar na lista da ponte por 30 minutos, e ninguém o
+    empurra para fora nesse tempo;
   - **quebras de linha viram espaços** no texto público, para que ninguém forje uma segunda linha
     com outro remetente, também os separadores de linha do Unicode e nos apelidos, recados, `sos` e
     mensagens diretas, nos dois sentidos; linhas da ponte Meshtastic saem como
@@ -79,25 +82,31 @@ Cardputer;** passou nos testes em computador e compila para as duas placas.
   - **respostas em português** para `!ponte on`, `off`, `local`, `lora`, `reset` e o estado (agora em
     duas mensagens, para caber inteiro);
   - **PIN do Bluetooth:** depois de três pareamentos errados, o aparelho para de aceitar pareamento
-    por dez minutos; depois de seis desde que ligou, só depois de reiniciar; contam todas as falhas, em
-    qualquer conexão e por mais que o pareamento demore; a volta de um celular já pareado não zera a
-    contagem, e um celular cujo pareamento o aparelho esqueceu não conta como tentativa; na pausa, o
-    aparelho pede um PIN que ninguém conhece: a tentativa feita nesse tempo não conta (também a do
-    dono, que deve esperar o fim da pausa), e um pareamento que acerte esse PIN é desfeito; a
-    contagem não sobrevive a um reinício;
+    por dez minutos; depois de seis desde que ligou, só depois de reiniciar; contam todas as falhas,
+    qualquer que seja o PIN digitado, em qualquer conexão e por mais que o pareamento demore, e também
+    o pareamento abandonado ou feito sem PIN: qualquer pessoa ao alcance consegue fechar o pareamento
+    até o reinício (os celulares já pareados continuam conectando); a volta de um celular já pareado
+    não zera a contagem, e um celular cujo pareamento o aparelho esqueceu não conta como tentativa; na
+    pausa, o aparelho pede um PIN que ninguém conhece: a tentativa feita nesse tempo não conta (também
+    a do dono, que deve esperar o fim da pausa, salvo se o celular dele já estava conectado sem parear
+    quando outro aparelho recebeu o PIN), e um pareamento que acerte esse PIN (uma chance em um milhão
+    por tentativa) é desfeito, embora alcance o aparelho por um instante antes disso; a contagem não
+    sobrevive a um reinício;
   - **conexão do aplicativo:** a última conexão Bluetooth livre fica para o aplicativo MeshCore, que
     antes podia ficar de fora com três telefones Bitchat conectados;
   - **enxurradas de pacotes** não param mais a ponte, nem a fazem assinar respostas a pagamentos
     inventados (nem aos que chegam com data antiga); um pagamento atrasado segue as regras de um novo,
     e cada pagamento tem uma resposta só, também quando uma cópia chega repassada com outro número de
-    saltos (a mesma mensagem com outro número de pagamento é respondida à parte); depois de 49 dias
+    saltos (a mesma mensagem com outro número de pagamento é respondida à parte e conta no limite de
+    respostas, como a cópia que chega depois de 245 segundos); depois de 49 dias
     ligado, as esperas da ponte, a lista do `quem`, o recado da casa, a presença dos celulares e a
     dica `(responda com @...)` não voltam mais sozinhos;
   - **lista de pessoas:** o aparelho que pega o número de conexão de um celular que acabou de sair
     não tira o lugar dele; uma conexão ocupa no máximo duas identidades de celular presente, e um
     número de conexão não passa de quatro em três minutos (quem conecta e desconecta várias vezes,
-    com identidades novas, não enche a lista); uma identidade antiga anunciada numa conexão nova
-    conta como nova.
+    com identidades novas, não enche a lista); chegando a quatro, cede o lugar a identidade mais nova
+    de uma conexão anterior, e o celular que chega nunca fica de fora; uma identidade antiga anunciada
+    numa conexão nova conta como nova.
 - **Hora fora do intervalo:** acertar a hora à mão (Ajustes, `time` no terminal ou o aplicativo)
   recusa uma hora anterior à compilação ou mais de dez anos depois dela, e diz por quê. Antes, um ano
   digitado com dois dígitos ficava guardado e travava a ponte. Uma hora errada que já tenha ficado
