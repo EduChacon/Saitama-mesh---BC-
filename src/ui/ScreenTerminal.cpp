@@ -796,7 +796,7 @@ void ScreenTerminal::_dispatch(const char* raw) {
     // ── help ──────────────────────────────────────────────────────────
     if (strcmp(cmd, "help") == 0) {
         appendLine("Commands:");
-        appendLine("  set {name|lat|lon|freq|sf|bw|tx|cr|af} {value}");
+        appendLine("  set {name|lat|lon|freq|sf|bw|tx|cr|af|bt} {value}");
         appendLine("  get radio");
         appendLine("  card");
         appendLine("  import {biz card}");
@@ -1374,6 +1374,16 @@ void ScreenTerminal::_dispatch(const char* raw) {
             cfg.autoForward = (strcmp(sub_args, "on") == 0);
             ops::config::save();
             appendLine(cfg.autoForward ? "Auto-forward: ON" : "Auto-forward: OFF");
+        } else if (strcmp(sub, "bt") == 0) {
+            // As the Bluetooth row in Settings, for when that screen cannot be opened.
+            if (strcmp(sub_args, "on") != 0 && strcmp(sub_args, "off") != 0) {
+                appendLine("Usage: set bt on|off"); return;
+            }
+            cfg.bluetoothEnabled = (strcmp(sub_args, "on") == 0);
+            ops::config::save();
+            if (cfg.bluetoothEnabled) mesh.startCompanionBLE();
+            else                      mesh.stopCompanionBLE();
+            appendLine(cfg.bluetoothEnabled ? "Bluetooth: ON" : "Bluetooth: OFF");
         } else {
             snprintf(buf, sizeof(buf), "[set %s - not yet implemented]", sub);
             appendLine(buf);

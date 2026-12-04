@@ -136,7 +136,10 @@ enum RadioPowerMode : uint8_t {
 
 namespace config {
     void init();
-    void save();
+    // Writes the settings to NVS (read first at boot) and to /ops/settings.json.
+    // False when the NVS copy could not be written (e.g. NVS full): the change
+    // then holds until the next start, which loads the older copy from NVS.
+    bool save();
     // True on the first start of a device with nothing stored: the radio settings are the factory ones.
     bool factoryStart();
     // Reload from /ops/settings.json and resave to NVS. Returns 1 on success, -1 on failure.

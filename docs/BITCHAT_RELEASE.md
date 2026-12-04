@@ -7,11 +7,16 @@ do Cardputer ADV, logo abaixo.
 > **Cardputer ADV: não use a versão com ponte por enquanto.** Ensaiada em aparelho em 2026-11-16, a
 > `saitama-cardputer-adv-bitchat` fica com cerca de 4 KB de memória livre: os ajustes travam ao abrir,
 > e a ponte não consegue iniciar (o canal `bitchat` não aparece). O Cardputer não tem memória extra
-> (PSRAM), e o Bluetooth ligado, que a ponte exige, já deixa o Saitama no limite. Para destravar sem
-> regravar: no cartão SD, em `/ops/settings.json`, trocar `"bluetooth": true` por `"bluetooth": false`.
+> (PSRAM), e o Bluetooth ligado, que a ponte exige, já deixa o Saitama no limite. Para destravar,
+> grave o Saitama sem a ponte (ambiente `cardputer-adv` deste repositório, ou o Saitama original) na
+> forma `….bin`, em `0x10000`: contatos, canais e ajustes ficam. Trocar `"bluetooth"` no
+> `/ops/settings.json` do cartão SD não adianta: o aparelho lê os ajustes da memória interna (NVS) e
+> só recorre ao cartão quando eles faltam. Sem regravar, resta uma tentativa, se o terminal ainda
+> abrir: `set bt off` desliga o Bluetooth e grava a escolha (não ensaiado no Cardputer).
 > Para ter a ponte no Cardputer, use o firmware MeshCore com ponte
 > ([`M5Stack_Cardputer_ADV_companion_radio_ble_bitchat`](https://github.com/EduChacon/Meshcore-Bitchat/releases)).
-> A versão do T-Deck Plus não é afetada.
+> No T-Deck Plus, que tem PSRAM, a falta de memória não é esperada, mas a versão com ponte ainda não
+> foi ligada nele.
 
 ## Arquivos
 

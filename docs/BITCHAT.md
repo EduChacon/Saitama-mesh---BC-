@@ -13,11 +13,16 @@ descrita aqui, não foi ensaiada.
 > **Cardputer ADV: não use a versão com ponte por enquanto.** Ensaiada em aparelho em 2026-11-16, a
 > `saitama-cardputer-adv-bitchat` fica com cerca de 4 KB de memória livre: os ajustes travam ao abrir,
 > e a ponte não consegue iniciar (o canal `bitchat` não aparece). O Cardputer não tem memória extra
-> (PSRAM), e o Bluetooth ligado, que a ponte exige, já deixa o Saitama no limite. Para destravar sem
-> regravar: no cartão SD, em `/ops/settings.json`, trocar `"bluetooth": true` por `"bluetooth": false`.
+> (PSRAM), e o Bluetooth ligado, que a ponte exige, já deixa o Saitama no limite. Para destravar,
+> grave o Saitama sem a ponte (ambiente `cardputer-adv` deste repositório, ou o Saitama original) na
+> forma `….bin`, em `0x10000`: contatos, canais e ajustes ficam. Trocar `"bluetooth"` no
+> `/ops/settings.json` do cartão SD não adianta: o aparelho lê os ajustes da memória interna (NVS) e
+> só recorre ao cartão quando eles faltam. Sem regravar, resta uma tentativa, se o terminal ainda
+> abrir: `set bt off` desliga o Bluetooth e grava a escolha (não ensaiado no Cardputer).
 > Para ter a ponte no Cardputer, use o firmware MeshCore com ponte
 > ([`M5Stack_Cardputer_ADV_companion_radio_ble_bitchat`](https://github.com/EduChacon/Meshcore-Bitchat/releases)).
-> A versão do T-Deck Plus não é afetada.
+> No T-Deck Plus, que tem PSRAM, a falta de memória não é esperada, mas a versão com ponte ainda não
+> foi ligada nele.
 
 ## Arquivos
 
@@ -76,9 +81,9 @@ Saitama original precisa esquecer o aparelho e parear de novo.
   desligado; a escolha fica gravada.
 - **Histórico para quem chega depois:** o texto que vem do LoRa, e também o que os telefones
   escrevem no `#mesh` perto do aparelho, é guardado mesmo sem telefone conectado (as últimas 12
-  mensagens, por até seis horas, só na memória). O telefone que chega recebe o que falta, no
-  trecho "ouvido aqui antes" do Bitchat; mensagens de outros telefones só aparecem para quem já
-  conheceu o autor. `!bridge` mostra `Kept N`.
+  mensagens no T-Deck e 6 no Cardputer ADV, por até seis horas, só na memória). O telefone que
+  chega recebe o que falta, no trecho "ouvido aqui antes" do Bitchat; mensagens de outros telefones
+  só aparecem para quem já conheceu o autor. `!bridge` mostra `Kept N`.
 - **No menu de ajustes:** a linha **Bitchat** alterna entre `Off`, `Bitchat + LoRa` e
   `Bitchat only`; a linha **Bitchat saver** liga e desliga o modo econômico. A ponte guarda as
   duas escolhas.
@@ -160,10 +165,15 @@ ajustes do aparelho.
 
 ## O que não se sabe
 
-a) Se inicia e funciona: nada foi ligado.
+a) Se inicia e funciona no T-Deck: a versão com ponte nunca foi ligada nele. No Cardputer ADV,
+ver o aviso no início.
 
 b) **Área de ajustes (NVS).** São 16 KB, divididos entre o Saitama e a ponte. Se faltar espaço, a
-ponte mostra `Storage error`; não se sabe se o Saitama também seria afetado.
+ponte mostra `Storage error`. O Saitama também seria afetado: ele guarda os ajustes num registro só
+da NVS, regravado a cada mudança, e com a área cheia a gravação falha e o registro antigo fica. A
+mudança vale até desligar e vai para o cartão SD, mas a partida seguinte lê primeiro a NVS e volta
+aos valores antigos. Com esta correção, a porta serial mostra `NVS write FAILED` em vez de
+`Saved` quando isso acontece. Não se sabe se a área chega a encher na prática.
 
 c) **Memória no Cardputer ADV.** Ele não tem PSRAM. Se faltar memória, a ponte mostra
 `Low memory: bridge OFF` e o restante deve seguir funcionando.

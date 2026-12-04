@@ -567,16 +567,24 @@ int config::reloadFromSD() {
     return 1;
 }
 
-void config::save() {
+bool config::save() {
     if (!prefs.begin("oms", /*readOnly=*/false)) {
         OPS_LOG("Config", "Failed to open NVS for write");
-        return;
+        return false;
     }
     // Single blob — 1 NVS entry regardless of how many fields Config has.
-    prefs.putBytes("cfg", &s_cfg, sizeof(s_cfg));
+    // NVS writes the new copy before it erases the old one, so a full NVS
+    // refuses the write and keeps the old copy, which wins at the next boot.
+    const size_t written = prefs.putBytes("cfg", &s_cfg, sizeof(s_cfg));
     prefs.end();
     _saveToSD();
+    if (written != sizeof(s_cfg)) {
+        OPS_LOG("Config", "NVS write FAILED (%u of %u bytes): kept until restart and on SD only",
+                (unsigned)written, (unsigned)sizeof(s_cfg));
+        return false;
+    }
     OPS_LOG("Config", "Saved");
+    return true;
 }
 
 void config::setCallsign(const char* cs) {
