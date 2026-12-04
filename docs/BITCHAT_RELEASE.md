@@ -71,8 +71,11 @@ Cardputer;** passou nos testes em computador e compila para as duas placas.
     esse nome, recebe o que escreveu ao contato nos últimos 30 minutos, e nenhum quando os dois
     escreveram (ou nenhum); e o nome mais longo não leva a mensagem quando um celular de nome mais
     curto escreveu ao contato, mesmo que o de nome mais longo também tenha escrito (vale então o nome
-    com o começo do ID); quem escreveu guarda o lugar na lista da ponte por 30 minutos, e ninguém o
-    empurra para fora nesse tempo;
+    com o começo do ID); quem escreveu guarda por 30 minutos o lugar na lista da ponte e o próprio
+    ID, que nenhum aparelho anuncia com outra chave nesse tempo, e a conversa dele não cede o lugar à
+    de outro celular (com as oito conversas em curso, a nova espera, salvo quando o próprio celular já
+    tem quatro: aí cede a mais antiga dele); quem tem várias identidades ainda ocupa as oito e faz os
+    outros esperarem até 30 minutos;
   - **quebras de linha viram espaços** no texto público, para que ninguém forje uma segunda linha
     com outro remetente, também os separadores de linha do Unicode e nos apelidos, recados, `sos` e
     mensagens diretas, nos dois sentidos; linhas da ponte Meshtastic saem como
@@ -102,11 +105,12 @@ Cardputer;** passou nos testes em computador e compila para as duas placas.
     ligado, as esperas da ponte, a lista do `quem`, o recado da casa, a presença dos celulares e a
     dica `(responda com @...)` não voltam mais sozinhos;
   - **lista de pessoas:** o aparelho que pega o número de conexão de um celular que acabou de sair
-    não tira o lugar dele; uma conexão ocupa no máximo duas identidades de celular presente, e um
+    não toma o ID dele; uma conexão ocupa no máximo duas identidades de celular presente, e um
     número de conexão não passa de quatro em três minutos (quem conecta e desconecta várias vezes,
-    com identidades novas, não enche a lista); chegando a quatro, cede o lugar a identidade mais nova
-    de uma conexão anterior, e o celular que chega nunca fica de fora; uma identidade antiga anunciada
-    numa conexão nova conta como nova.
+    com identidades novas, não enche a lista); chegando a quatro, cede o lugar de presente a
+    identidade mais nova de uma conexão anterior, que guarda o ID pelos três minutos, e o celular que
+    chega não fica de fora por causa delas; uma identidade antiga anunciada numa conexão nova conta
+    como nova.
 - **Hora fora do intervalo:** acertar a hora à mão (Ajustes, `time` no terminal ou o aplicativo)
   recusa uma hora anterior à compilação ou mais de dez anos depois dela, e diz por quê. Antes, um ano
   digitado com dois dígitos ficava guardado e travava a ponte. Uma hora errada que já tenha ficado
