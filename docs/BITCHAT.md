@@ -109,9 +109,12 @@ Saitama original precisa esquecer o aparelho e parear de novo.
   [guia da ponte MeshCore](https://github.com/EduChacon/Meshcore-Bitchat/blob/main/docs/bitchat/README.md#funções-da-casa-a-partir-da-bitchat011).
   A bateria é lida direto no divisor de tensão, como faz o próprio aparelho. No T-Deck Plus o GPS
   já fica ligado e acerta o relógio; a ponte não mexe nele. As respostas da ponte (remetente
-  `bridge`) não são gravadas no cartão SD, mesmo com o histórico de mensagens ligado. Ao gerar uma
-  identidade nova para o aparelho, a ponte também passa a ter identidade nova. O recado só é trocado
-  por um telefone ligado diretamente ao aparelho.
+  `bridge`) não são gravadas no cartão SD, mesmo com o histórico de mensagens ligado; o aparelho
+  as distingue pela origem, e não pelo nome: a mensagem de alguém chamado `bridge` é gravada como
+  as outras. Ao gerar uma identidade nova para o aparelho, ou ao trazer de volta outra do cartão SD
+  (`identity restore`, restauração da cópia de segurança, desbloqueio com a senha de
+  armazenamento), a ponte também passa a ter identidade nova. O recado só é trocado por um
+  telefone ligado diretamente ao aparelho.
 - **Pagamentos Cashu pelo LoRa** (ponte `bitchat0.20` em diante): um token Cashu colado no chat
   público do Bitchat perto de uma ponte é levado pelo LoRa, em pedaços, até outra ponte, que o
   entrega aos telefones Bitchat perto dela. Ou chega inteiro, ou não chega: nenhum pedaço avulso vai
@@ -126,7 +129,8 @@ Saitama original precisa esquecer o aparelho e parear de novo.
   caracteres. Na conversa privada com ela, basta a palavra (`ajuda`, `bateria`, `quem`, `guia`,
   `teste`, `recado <texto>`, `sos <texto>`, `ponte`), e a resposta sai só ali, na língua da palavra.
   `@Fulano texto` manda uma mensagem direta do MeshCore ao contato Fulano, **só se ele tiver a
-  estrela de favorito na tela _Contacts_** e não estiver bloqueado; a resposta aparece no chat do
+  estrela de favorito na tela _Contacts_** e não estiver bloqueado (se o aparelho já tiver a chave
+  pública inteira do contato, ela precisa conferir toda); a resposta aparece no chat do
   aparelho e volta ao celular em até 30 minutos, ou a qualquer hora quando começa com `@apelido`. A
   ponte lê essas mensagens. `!bridge dm off` (ou `!ponte privado off`) desliga. **Túnel:** com duas
   pontes que se alcançam pelo LoRa, os celulares perto de uma conversam no privado com os perto da

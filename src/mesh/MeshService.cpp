@@ -2415,7 +2415,7 @@ public:
         mesh::Packet* pkt = createGroupDatagram(PAYLOAD_TYPE_GRP_TXT, _channels[index]->channel, temp, 5 + size);
         if (!pkt) return false;
         sendFloodScoped(_channels[index]->channel, pkt);
-        showChannelText(index, timestamp, text, size);
+        _showLocal(index, timestamp, text, size, false);   // Bitchat text on its way: chat like any other
         return true;
     }
 
@@ -2446,17 +2446,22 @@ public:
     }
 
     // Only the favourites of this device's contact list, never a blocked one, talk with Bitchat phones.
-    static bool _bitchatFavourite(const uint8_t* key)
+    // `key` is a whole public key: once the saved contact has its whole key too, all of it must match,
+    // so a key ground to share the first bytes of a favourite's is not taken for it.
+    static bool _bitchatFavourite(const uint8_t key[PUB_KEY_SIZE])
     {
         int idx = -1;
         ops::Contact c{};
-        return ops::contacts::findByKey(key, &idx) && ops::contacts::get(idx, c) && c.favourite && !c.blocked;
+        if (!ops::contacts::findByKey(key, &idx) || !ops::contacts::get(idx, c) || !c.favourite || c.blocked)
+            return false;
+        static const uint8_t unknown[sizeof(c.pubKey)] = {};
+        return memcmp(c.pubKey, unknown, sizeof(c.pubKey)) == 0 || memcmp(c.pubKey, key, sizeof(c.pubKey)) == 0;
     }
 
     bool favouriteContact(const uint8_t id[8]) override
     {
         ContactInfo* contact = lookupContactByPubKey(id, 8);
-        return contact && contact->type == ADV_TYPE_CHAT && _bitchatFavourite(id);
+        return contact && contact->type == ADV_TYPE_CHAT && _bitchatFavourite(contact->id.pub_key);
     }
 
     bool sendDirectText(const uint8_t id[8], uint32_t timestamp, const char* text, size_t size) override
@@ -2583,7 +2588,13 @@ public:
     }
 
     // Shown in the chat on this device and in the phone app; nothing goes on the air.
+    // The bridge calls this only for its own answers ("bridge: ..."), which are flagged as such.
     void showChannelText(uint8_t index, uint32_t timestamp, const char* text, size_t size) override
+    {
+        _showLocal(index, timestamp, text, size, true);
+    }
+
+    void _showLocal(uint8_t index, uint32_t timestamp, const char* text, size_t size, bool bridgeAnswer)
     {
         if (index > 9 || !_channels[index] || size == 0) return;
         char line[MAX_TEXT_LEN + 1];
@@ -2593,7 +2604,8 @@ public:
         if (timestamp == 0) timestamp = getRTCClock()->getCurrentTime();
 
         RxMessage msg{};
-        msg.timestamp = timestamp;
+        msg.timestamp  = timestamp;
+        msg.fromBridge = bridgeAnswer;
         const char* colon = strstr(line, ": ");
         if (colon && (colon - line) < (int)sizeof(msg.senderName) - 1) {
             int len = colon - line;
@@ -3743,6 +3755,10 @@ public:
             }
         }
         memset(buf, 0, sizeof(buf));
+#if OPS_FEAT_BITCHAT
+        // the bridge's identity was used next to the temporary one: a new one, so the two are not linked
+        if (ok) bitchat_bridge.renewIdentity();
+#endif
         OPS_LOG("Mesh", "Identity unlock %s", ok ? "succeeded - restart to use it" : "FAILED to persist");
         return ok;
     }
@@ -4556,6 +4572,12 @@ void MeshService::setCallsign(const char* cs) {
 
 void MeshService::regenerateIdentity() {
     if (_initialized) the_mesh.regenerateIdentity();
+}
+
+void MeshService::renewBridgeIdentity() {
+#if OPS_FEAT_BITCHAT
+    if (_initialized) bitchat_bridge.renewIdentity();
+#endif
 }
 
 void MeshService::preloadContact(const uint8_t* pubKey32, const char* name) {

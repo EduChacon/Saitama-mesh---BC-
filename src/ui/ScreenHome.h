@@ -112,7 +112,8 @@ private:
                             uint32_t expectedAck = 0,
                             const char* channelTag = nullptr,
                             const char* pathStr = nullptr,
-                            const uint8_t* pubKeyPrefix = nullptr);
+                            const uint8_t* pubKeyPrefix = nullptr,
+                            bool bridgeAnswer = false);
     static const char* _getViewTag();
     static int         _tagToSlot(const char* tag);
     static void        _rebuildMsgArea();

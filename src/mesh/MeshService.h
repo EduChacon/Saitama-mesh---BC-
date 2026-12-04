@@ -50,6 +50,8 @@ struct RxMessage {
     float    snr;
     bool     isDirect;
     uint8_t  hops;             // number of hops the packet took (0 = direct neighbour)
+    bool     fromBridge;       // the Bitchat bridge's own answer, shown on this device only
+                               // (never heard on the air; not logged to SD)
     char     channelName[32];  // empty string when isDirect
     uint8_t  pubKeyPrefix[4];  // sender's first 4 key bytes (zeros for channel msgs)
     char     pathStr[36];      // ">"-separated uppercase hex repeater codes, e.g. "AA>B1>3F"
@@ -344,6 +346,10 @@ public:
     void setCallsign(const char* cs);
     // Generate a fresh keypair, save to LittleFS/NVS/SD, then restart to apply.
     void regenerateIdentity();
+    // Before a restart that brings back another node identity (restored from
+    // the SD backup): the Bitchat bridge gets a new identity too, so the two
+    // are not linked. No-op in builds without the bridge.
+    void renewBridgeIdentity();
 
     // ── Contact management ────────────────────────────────────────────
     // Preload a contact (full 32-byte key) into MeshCore routing table.

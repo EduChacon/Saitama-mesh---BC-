@@ -1176,10 +1176,18 @@ void tick() {
         int n = 0;
         while (n < 8 && ops::MeshService::instance().dequeueMessage(msg)) {
             n++;
+            // The Bitchat bridge's own answers come from this device, not from
+            // a contact: never hidden by a block, never a heard station.
+#if OPS_FEAT_BITCHAT
+            const bool bridgeAnswer = msg.fromBridge;
+#else
+            const bool bridgeAnswer = false;
+#endif
             // Blocked contact: drop it before it is shown, logged, notified
             // or counted. DMs match by key; channel messages (no key) by name.
-            if (msg.isDirect ? ops::contacts::isBlockedKey(msg.pubKeyPrefix)
-                             : ops::contacts::isBlockedName(msg.senderName)) {
+            if (!bridgeAnswer &&
+                (msg.isDirect ? ops::contacts::isBlockedKey(msg.pubKeyPrefix)
+                              : ops::contacts::isBlockedName(msg.senderName))) {
                 OPS_LOG("Chat", "Hidden: message from blocked %s", msg.senderName);
                 continue;
             }
@@ -1204,8 +1212,9 @@ void tick() {
                          msg.channelName[0] ? msg.channelName : "?",
                          msg.senderName, msg.text, msg.hops,
                          (double)msg.rssi, (double)msg.snr);
-                ScreenLauncher::noteChannelMessage(msg.senderName, msg.channelName,
-                                                   msg.text, msg.rssi, msg.hops);
+                if (!bridgeAnswer)
+                    ScreenLauncher::noteChannelMessage(msg.senderName, msg.channelName,
+                                                       msg.text, msg.rssi, msg.hops);
             }
             ScreenTerminal::appendLine(line);
             ScreenHome::appendMessage(msg);

@@ -2153,6 +2153,9 @@ void ScreenTerminal::_dispatch(const char* raw) {
             if (idPrefs.begin("opsMesh", false)) { idPrefs.remove("selfId"); idPrefs.end(); }
         }
         appendLine("LittleFS + NVS identity cleared.");
+#if OPS_FEAT_BITCHAT
+        mesh.renewBridgeIdentity();   // a new node identity gets a new bridge identity
+#endif
         appendLine("Restarting in 2s to restore identity from SD...");
         lv_task_handler();  // flush LVGL before restart
         delay(2000);

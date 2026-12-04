@@ -47,6 +47,7 @@
 #include "../mesh/Fhss.h"
 #include "../utils/ClockRange.h"
 #include "../utils/Crypto.h"
+#include "../utils/IdentityBackup.h"
 #include "../utils/Regions.h"
 #include "../utils/BtPin.h"
 #include "../bt/BTCompanionService.h"
@@ -6122,6 +6123,13 @@ static const char* _runRestore()
     }
     if (SD.exists("/ops/identity.enc.bak")) {
         _copyFile("/ops/identity.enc.bak", "/ops/identity.enc");
+#if OPS_FEAT_BITCHAT
+        // Another node identity comes back at the next start: a new bridge identity too.
+        uint8_t restored[32], current[32];
+        ops::MeshService::instance().getSelfPubKey(current);
+        if (!ops::idbackup::publicKey(restored) || memcmp(restored, current, sizeof(current)) != 0)
+            ops::MeshService::instance().renewBridgeIdentity();
+#endif
         // Identity restore requires clearing both LittleFS and NVS copies — both
         // take priority over SD in the boot-time load chain. SD wins only if both are absent.
         LittleFS.begin(false);

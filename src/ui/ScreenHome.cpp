@@ -314,7 +314,8 @@ bool ScreenHome::_historyAdd(bool           sent,
                               uint32_t       expectedAck,
                               const char*    channelTag,
                               const char*    pathStr,
-                              const uint8_t* pubKeyPrefix)
+                              const uint8_t* pubKeyPrefix,
+                              bool           bridgeAnswer)
 {
     if (!_ensureHistoryAlloc()) return false;
 
@@ -375,10 +376,8 @@ bool ScreenHome::_historyAdd(bool           sent,
 
     if (s_loadingFromSD) {
         // replaying from SD — skip write
-#if OPS_FEAT_BITCHAT
-    } else if (!sent && sender && strcmp(sender, "bridge") == 0) {
+    } else if (bridgeAnswer) {
         // The Bitchat bridge's own answers (state, names, radios) stay in RAM, as its docs say.
-#endif
     } else if (!ops::config::get().saveMsgs) {
         OPS_LOG("Chat", "saveMsgs off — not saving '%s'", e.channelTag);
     } else if (!ops::sdcard::isMounted()) {
@@ -981,7 +980,7 @@ void ScreenHome::appendMessage(const RxMessage& msg)
     }
 
     bool evicted = _historyAdd(false, msg.senderName, msg.text, msg.hops, msg.timestamp,
-                               msg.rssi, 0, tag, msg.pathStr, msg.pubKeyPrefix);
+                               msg.rssi, 0, tag, msg.pathStr, msg.pubKeyPrefix, msg.fromBridge);
 
     int slot = _tagToSlot(tag);
     if (slot >= 0)          _notePreview(s_chPreview[slot], tag, msg.senderName, msg.timestamp);
