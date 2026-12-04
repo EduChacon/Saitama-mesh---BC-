@@ -86,7 +86,8 @@ Cardputer;** passou nos testes em computador e compila para as duas placas.
     Fulano pelo LoRa como [Bitchat ana].`); limite conhecido: a ponte só sabe que um pacote veio
     direto pela contagem de saltos, que o Bitchat não assina, e um aparelho conectado que fique no
     caminho de um celular e repasse os pacotes dele como diretos ainda faz a mensagem sair com o
-    apelido do aparelho (itens m e n dos limites conhecidos, no README da ponte);
+    apelido do aparelho e pode receber a resposta escrita ao apelido verdadeiro do celular (itens m
+    e n dos limites conhecidos, no README da ponte);
   - **quebras de linha viram espaços** no texto público, para que ninguém forje uma segunda linha
     com outro remetente, também os separadores de linha do Unicode e nos apelidos, recados, `sos` e
     mensagens diretas, nos dois sentidos; linhas da ponte Meshtastic saem como
