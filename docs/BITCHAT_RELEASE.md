@@ -72,10 +72,16 @@ Cardputer;** passou nos testes em computador e compila para as duas placas.
     escreveram (ou nenhum); e o nome mais longo não leva a mensagem quando um celular de nome mais
     curto escreveu ao contato, mesmo que o de nome mais longo também tenha escrito (vale então o nome
     com o começo do ID); quem escreveu guarda por 30 minutos o lugar na lista da ponte e o próprio
-    ID, que nenhum aparelho anuncia com outra chave nesse tempo, e a conversa dele não cede o lugar à
-    de outro celular (com as oito conversas em curso, a nova espera, salvo quando o próprio celular já
-    tem quatro: aí cede a mais antiga dele); quem tem várias identidades ainda ocupa as oito e faz os
-    outros esperarem até 30 minutos;
+    ID, que nenhum aparelho anuncia com outra chave nesse tempo, e nenhuma conversa em curso cede o
+    lugar (a ponte guarda oito, no máximo quatro de cada celular; com as oito em curso, ou com quatro
+    do próprio celular, a mensagem a um contato novo espera); duas identidades, que podem estar num
+    só aparelho, ainda ocupam as oito e fazem os outros esperarem enquanto continuarem escrevendo;
+  - **mensagem ao LoRa só de quem está conectado:** a conversa privada prova o ID do celular, mas não
+    a chave nem o apelido anunciados com ele; um aparelho que anunciasse antes o ID de um celular,
+    com chave e apelido seus, fazia a mensagem do celular sair com o apelido do aparelho. Agora só
+    manda mensagem ao LoRa o celular conectado direto à ponte, cujo último anúncio chegou pela mesma
+    conexão da conversa privada; os demais recebem `Conecte o Bitchat direto a esta ponte e tente de
+    novo em instantes.`;
   - **quebras de linha viram espaços** no texto público, para que ninguém forje uma segunda linha
     com outro remetente, também os separadores de linha do Unicode e nos apelidos, recados, `sos` e
     mensagens diretas, nos dois sentidos; linhas da ponte Meshtastic saem como
@@ -108,8 +114,8 @@ Cardputer;** passou nos testes em computador e compila para as duas placas.
     não toma o ID dele; uma conexão ocupa no máximo duas identidades de celular presente, e um
     número de conexão não passa de quatro em três minutos (quem conecta e desconecta várias vezes,
     com identidades novas, não enche a lista); chegando a quatro, cede o lugar de presente a
-    identidade mais nova de uma conexão anterior, que guarda o ID pelos três minutos, e o celular que
-    chega não fica de fora por causa delas; uma identidade antiga anunciada numa conexão nova conta
+    identidade mais nova de uma conexão anterior, que guarda o ID pelos três minutos enquanto
+    continuar na lista, e o celular que chega não fica de fora por causa delas; uma identidade antiga anunciada numa conexão nova conta
     como nova.
 - **Hora fora do intervalo:** acertar a hora à mão (Ajustes, `time` no terminal ou o aplicativo)
   recusa uma hora anterior à compilação ou mais de dez anos depois dela, e diz por quê. Antes, um ano
