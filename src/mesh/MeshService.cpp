@@ -247,6 +247,11 @@ class OMSMesh : public BaseChatMesh
     uint32_t  _peerSerial = 0;  // increments on every peer add or update
 
     ChannelDetails* _channels[10] = {};  // indexed by config channel slot (0=Public)
+    // The MeshCore table entries this node was given. addChannel() never takes
+    // one back, so a deleted channel's entry is wiped and handed to the next
+    // channel instead: deleting and adding channels never fills the table.
+    ChannelDetails* _tableEntries[MAX_GROUP_CHANNELS] = {};
+    int             _tableCount = 0;
     bool            _active = true;
     char            _callsign[32] = {};
 
@@ -2357,16 +2362,24 @@ public:
         const auto& cfg = config::get();
         int slot = -1;
         for (int i = 1; i < 10; i++) {
-            if (!cfg.channels[i].name[0]) { slot = i; break; }
+            if (!cfg.channels[i].name[0] && !_channels[i]) { slot = i; break; }
         }
         if (slot < 0) return bitchat::NO_CHANNEL;
+        // Registered before the config is written: the bridge asks again every
+        // 10 s, and a full table must not cost a settings write each time.
+        ChannelDetails* entry = _registerChannel(base, psk64);
+        if (!entry) {
+            static bool told = false;
+            if (!told) OPS_LOG("Bitchat", "Channel '%s' not created: MeshCore channel table full", base);
+            told = true;
+            return bitchat::NO_CHANNEL;
+        }
+        _channels[slot] = entry;
         char shortname[6] = {};   // tab label
         strncpy(shortname, strcmp(base, "bitchat") == 0 ? "bchat" : base, 5);
         config::setChannel(slot, base, "", shortname, "");
-        syncChannelSlot(slot);
-        OPS_LOG("Bitchat", "Channel '%s' created in slot %d: %s", base, slot,
-                _channels[slot] ? "OK" : "FAILED");
-        return _channels[slot] ? (uint8_t)slot : bitchat::NO_CHANNEL;
+        OPS_LOG("Bitchat", "Channel '%s' created in slot %d", base, slot);
+        return (uint8_t)slot;
     }
 
     bool readChannel(uint8_t index, char name[32], uint8_t secret[32]) override
@@ -2826,7 +2839,7 @@ public:
             } else {
                 MeshService::deriveChannelPsk(chName, psk64, sizeof(psk64));
             }
-            _channels[i] = addChannel(chName, psk64);
+            _channels[i] = _registerChannel(chName, psk64);
             OPS_LOG("Mesh", "Channel %d '%s' psk=%s %s", i, chName, psk64,
                     _channels[i] ? "registered" : "FAILED");
         }
@@ -3043,12 +3056,80 @@ public:
         OPS_LOG("Mesh", "Identity regenerated");
     }
 
+    // True when a config slot holds this table entry.
+    bool _entryInUse(const ChannelDetails* e) const
+    {
+        for (int i = 0; i < 10; i++) if (_channels[i] == e) return true;
+        return false;
+    }
+
+    // Writes a channel into a table entry as addChannel() does. False, with the
+    // entry untouched, when the key does not decode to 16 or 32 bytes.
+    static bool _fillEntry(ChannelDetails* e, const char* name, const char* psk64)
+    {
+        uint8_t secret[sizeof(e->channel.secret)] = {};
+        const int len = _b64decode(psk64, secret, (int)sizeof(secret));
+        if (len != 16 && len != 32) return false;
+        memcpy(e->channel.secret, secret, sizeof(secret));
+        mesh::Utils::sha256(e->channel.hash, sizeof(e->channel.hash), secret, len);
+        strncpy(e->name, name, sizeof(e->name) - 1);
+        e->name[sizeof(e->name) - 1] = '\0';
+        return true;
+    }
+
+    // A table entry for a channel: an unused entry of ours that already holds
+    // this key (the phone app can write one), else a wiped one, else a new one.
+    ChannelDetails* _registerChannel(const char* name, const char* psk64)
+    {
+        uint8_t secret[sizeof(mesh::GroupChannel::secret)] = {};
+        const int len = _b64decode(psk64, secret, (int)sizeof(secret));
+        if (len != 16 && len != 32) return nullptr;
+        ChannelDetails* wiped = nullptr;
+        for (int k = 0; k < _tableCount; k++)
+        {
+            ChannelDetails* e = _tableEntries[k];
+            if (_entryInUse(e)) continue;
+            if (e->name[0] && memcmp(e->channel.secret, secret, sizeof(secret)) == 0)
+                return _fillEntry(e, name, psk64) ? e : nullptr;
+            if (!e->name[0] && !wiped) wiped = e;
+        }
+        if (wiped) return _fillEntry(wiped, name, psk64) ? wiped : nullptr;
+        ChannelDetails* e = addChannel(name, psk64);
+        if (e && _tableCount < MAX_GROUP_CHANNELS) _tableEntries[_tableCount++] = e;
+        return e;
+    }
+
+    // Unregisters a config slot. Its entry is wiped: an empty name is skipped
+    // when packets are matched, so the channel is no longer received, and the
+    // entry is free for the next channel.
+    void _releaseChannel(int cfgSlot)
+    {
+        ChannelDetails* e = _channels[cfgSlot];
+        _channels[cfgSlot] = nullptr;
+        if (e && !_entryInUse(e)) memset(e, 0, sizeof(*e));
+    }
+
     void syncChannelSlot(int cfgSlot) {
         if (cfgSlot < 0 || cfgSlot > 9) return;
         const auto& cfg = config::get();
         const auto& ch  = cfg.channels[cfgSlot];
         const char* chName = ch.name[0] ? ch.name : (cfgSlot == 0 ? "Public" : nullptr);
-        if (!chName) { _channels[cfgSlot] = nullptr; return; }
+        if (!chName) {
+            _releaseChannel(cfgSlot);
+            OPS_LOG("Mesh", "Channel %d deleted", cfgSlot);
+#if OPS_FEAT_BITCHAT
+            // The owner deleted the bridge's channel: Bitchat only from now on,
+            // rather than the bridge making #bitchat again 10 s later. When the
+            // mode cannot change (Bluetooth off), the bridge is turned off.
+            // Settings > Bitchat or "!bridge lora" bring LoRa back.
+            if (bitchat_bridge.enabled() && bitchat_bridge.textChannel() == cfgSlot) {
+                const bool local = bitchat_bridge.startBasicMode();
+                if (!local) bitchat_bridge.setEnabled(false);
+                OPS_LOG("Bitchat", "Its channel was deleted: bridge %s", local ? "now Bitchat only" : "off");
+            }
+#endif
+            return;
+        }
         char psk64[28] = {};
         if (ch.psk[0]) {
             MeshService::normalizePsk(ch.psk, psk64, sizeof(psk64));
@@ -3058,23 +3139,17 @@ public:
             MeshService::deriveChannelPsk(chName, psk64, sizeof(psk64));
         }
         if (_channels[cfgSlot]) {
-            // Already registered — update name, secret and recompute hash in place
-            strncpy(_channels[cfgSlot]->name, chName, 31);
-            _channels[cfgSlot]->name[31] = '\0';
-            memset(_channels[cfgSlot]->channel.secret, 0, sizeof(_channels[cfgSlot]->channel.secret));
-            int len = _b64decode(psk64, _channels[cfgSlot]->channel.secret,
-                                 (int)sizeof(_channels[cfgSlot]->channel.secret));
-            if (len == 16 || len == 32) {
-                mesh::Utils::sha256(_channels[cfgSlot]->channel.hash,
-                                    sizeof(_channels[cfgSlot]->channel.hash),
-                                    _channels[cfgSlot]->channel.secret, len);
-                OPS_LOG("Mesh", "Channel %d synced in place: '%s' (len=%d)", cfgSlot, chName, len);
+            // Already registered — update name, secret and hash in place
+            if (_fillEntry(_channels[cfgSlot], chName, psk64)) {
+                OPS_LOG("Mesh", "Channel %d synced in place: '%s'", cfgSlot, chName);
             } else {
-                OPS_LOG("Mesh", "Channel %d sync: decode failed (len=%d psk=%s)", cfgSlot, len, psk64);
+                // a key that does not decode: unusable, as when a new channel fails
+                _releaseChannel(cfgSlot);
+                OPS_LOG("Mesh", "Channel %d sync: decode failed (psk=%s)", cfgSlot, psk64);
             }
         } else {
             // Not yet registered — add it now
-            _channels[cfgSlot] = addChannel(chName, psk64);
+            _channels[cfgSlot] = _registerChannel(chName, psk64);
             OPS_LOG("Mesh", "Channel %d registered live: %s", cfgSlot,
                     _channels[cfgSlot] ? "OK" : "FAILED");
         }

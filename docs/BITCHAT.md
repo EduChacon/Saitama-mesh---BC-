@@ -52,7 +52,11 @@ Os ambientes `t-deck` e `cardputer-adv`, sem a ponte, continuam como no Saitama 
 2. **Bluetooth.** Em instalação nova ele já vem ligado nesta versão. Se os ajustes forem
    restaurados do cartão SD com o Bluetooth desligado, ligue-o em _Settings_.
 3. **Canal.** A ponte cria sozinha o canal `bitchat` (aba `bchat`) na primeira partida, se houver
-   uma das nove posições de canal livre. É o mesmo canal `#bitchat` do MeshCore.
+   uma das nove posições de canal livre. É o mesmo canal `#bitchat` do MeshCore. Quem apaga esse
+   canal (na lista do chat ou em _Settings_) passa a ponte para `Bitchat only`, sem LoRa, e ela não
+   o cria de novo; com o Bluetooth desligado, a ponte é desligada. Para voltar ao LoRa, a linha
+   **Bitchat** dos ajustes, levada até `Bitchat + LoRa`, cria o canal outra vez, e `!bridge lora`
+   usa o canal em que for enviado.
 4. **Bitchat.** Abra o aplicativo Bitchat em um telefone próximo e espere até dois minutos.
 
 A partir daí:

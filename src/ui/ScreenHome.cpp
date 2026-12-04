@@ -917,8 +917,10 @@ void ScreenHome::_deleteChannel(int chIdx)
 {
     if (chIdx <= 0) return;  // can't delete public (slot 0)
     _clearChannelMessages(chIdx);
-    ops::config::setChannel(chIdx, "", "", "");
-    ops::config::save();
+    ops::config::setChannel(chIdx, "", "", "");   // saves
+    // Unregistered as well, as the Settings delete does: the channel is no
+    // longer received, and the Bitchat bridge stops using it.
+    ops::MeshService::instance().syncChannel(chIdx);
     OPS_LOG("Chat", "Deleted ch%d", chIdx);
 
     if (s_mode == MODE_CHAT && s_activeChIdx == chIdx) {
