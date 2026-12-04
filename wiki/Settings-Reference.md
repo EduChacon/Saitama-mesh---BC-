@@ -56,7 +56,7 @@ Cardputer only appear on that device.
 | **Keyboard Light** (T-Deck) | Brightness, Off, or Auto (lit between set times and during Night Mode). |
 | **Keyboard Layout** | English, French AZERTY or German QWERTZ. |
 | **Serial Output** | The USB serial log on or off. |
-| **Date / Time** | Set the clock by hand (it is set from GPS when there's a fix). |
+| **Date / Time** | Set the clock by hand (it is set from GPS when there's a fix). A date before the firmware was built, or more than 10 years after, is refused. |
 | **Timezone** | Hours from UTC. |
 | **Firmware Update** | Shows the installed version. Updates are flashed over USB (see [Installing Saitama](Installing-Saitama)). |
 | **Save Messages** | Save conversations to the SD card (default on). |

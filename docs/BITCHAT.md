@@ -132,6 +132,10 @@ Saitama original precisa esquecer o aparelho e parear de novo.
 - **Hora pelos anúncios do LoRa:** sem telefone ou GPS com hora, a ponte adota a hora do primeiro
   anúncio de rádio MeshCore que ouvir, como hora provisória; dois rádios que concordam, ou um
   celular, a substituem. O relógio do aparelho não é alterado.
+- **Acerto manual do relógio:** em _Settings_ > _Date / Time_, no terminal (`time`) e pelo
+  aplicativo MeshCore, o aparelho recusa uma hora anterior à compilação do firmware ou mais de dez
+  anos depois dela, e diz o motivo. Uma hora futura errada ficaria presa na ponte, que guarda a
+  maior hora em que já confiou. O GPS continua acertando o relógio como antes.
 - **Ensaio em aparelho:** o [roteiro](https://github.com/EduChacon/Meshcore-Bitchat/blob/main/docs/bitchat/TESTING.md)
   vale também para o T-Deck Plus e o Cardputer ADV.
 

@@ -33,6 +33,7 @@
 #include "../utils/IdentityBackup.h"
 #include "../utils/Regions.h"
 #include "../utils/BtPin.h"
+#include "../utils/ClockRange.h"
 #include "../utils/Crypto.h"
 #include "../utils/AutoAdvert.h"
 #include <helpers/BaseChatMesh.h>
@@ -907,10 +908,12 @@ class OMSMesh : public BaseChatMesh
             uint32_t secs;
             memcpy(&secs, &_cmdFrame[1], 4);
             uint32_t curr = getRTCClock()->getCurrentTime();
-            if (secs >= curr) {
+            // Forward only, and never before this firmware's build or more than ten years after it.
+            if (secs >= curr && ops::clockrange::check(secs) == ops::clockrange::Verdict::Ok) {
                 getRTCClock()->setCurrentTime(secs);
                 _compWriteOK();
             } else {
+                if (secs >= curr) OPS_LOG("BT", "App time %lu refused: out of the firmware's range", (unsigned long)secs);
                 _compWriteErr(COMP_ERR_ILLEGAL_ARG);
             }
 

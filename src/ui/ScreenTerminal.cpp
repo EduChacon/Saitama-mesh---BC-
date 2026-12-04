@@ -38,6 +38,7 @@
 #include "../utils/Contacts.h"
 #include "../utils/Repeaters.h"
 #include "../utils/AutoAdvert.h"
+#include "../utils/ClockRange.h"
 #include "../utils/SDCard.h"
 #include "../utils/IdentityBackup.h"
 #include "../utils/GpsMgr.h"
@@ -878,10 +879,28 @@ void ScreenTerminal::_dispatch(const char* raw) {
     }
 
     // ── time <epoch> ──────────────────────────────────────────────────
+    // Refused unless it lies between this firmware's build and ten years after.
     if (strcmp(cmd, "time") == 0) {
-        if (args[0] == '\0') { appendLine("Usage: time <epoch-seconds>"); return; }
-        time_t ts = (time_t)atol(args);
-        struct timeval tv = { ts, 0 };
+        uint64_t secs = 0;
+        if (!ops::clockrange::parseSeconds(args, secs)) {
+            appendLine("Usage: time <epoch-seconds>  (UTC seconds since 1970, digits only)");
+            return;
+        }
+        const ops::clockrange::Verdict v = ops::clockrange::check(secs);
+        if (v != ops::clockrange::Verdict::Ok) {
+            char date[12], buf[72];
+            const bool early = v == ops::clockrange::Verdict::TooEarly;
+            ops::clockrange::formatDate(early ? ops::clockrange::earliest() : ops::clockrange::latest(),
+                                        date, sizeof(date));
+            snprintf(buf, sizeof(buf), early ? "Not set: before %s (firmware build)."
+                                             : "Not set: after %s (build + 10 years).", date);
+            appendLine(buf);
+            // A value in milliseconds is the usual slip.
+            if (!early && ops::clockrange::check(secs / 1000) == ops::clockrange::Verdict::Ok)
+                appendLine("That looks like milliseconds: give seconds.");
+            return;
+        }
+        struct timeval tv = { (time_t)secs, 0 };
         settimeofday(&tv, nullptr);
         appendLine("RTC updated.");
         ScreenLauncher::refreshClock();

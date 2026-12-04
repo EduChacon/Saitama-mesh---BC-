@@ -45,6 +45,7 @@
 #include <SD.h>
 #include "../mesh/MeshService.h"
 #include "../mesh/Fhss.h"
+#include "../utils/ClockRange.h"
 #include "../utils/Crypto.h"
 #include "../utils/Regions.h"
 #include "../utils/BtPin.h"
@@ -1550,6 +1551,7 @@ static void _openAutoAddDialog() {
 
 struct SetTimeCtx {
     lv_obj_t* modal;
+    lv_obj_t* title;    // turns into the reason when a time is refused
     lv_obj_t* taHour;
     lv_obj_t* taMin;
     lv_obj_t* taDay;
@@ -1578,21 +1580,59 @@ static lv_obj_t* _makeNumField2(lv_obj_t* parent, const char* placeholder, int v
     return ta;
 }
 
-static void _onSTSave(lv_event_t* /*e*/) {
-    auto getVal = [](lv_obj_t* ta) { return atoi(lv_textarea_get_text(ta)); };
-    struct tm t = {};
-    t.tm_hour = getVal(s_stCtx.taHour);
-    t.tm_min  = getVal(s_stCtx.taMin);
-    t.tm_sec  = 0;
-    t.tm_mday = getVal(s_stCtx.taDay);
-    t.tm_mon  = getVal(s_stCtx.taMon) - 1;
-    t.tm_year = (2000 + getVal(s_stCtx.taYear)) - 1900;  // YY → 20YY
-    // User entered local time; convert to UTC by subtracting the offset before storing.
-    time_t ts = mktime(&t) - (time_t)ops::config::get().timezoneOffsetHours * 3600;
-    struct timeval tv = { ts, 0 };
+// The number in a 2-digit field, or -1 when it holds anything but digits.
+static int _stField(lv_obj_t* ta)
+{
+    const char* s = lv_textarea_get_text(ta);
+    if (!s || !s[0] || strlen(s) > 2) return -1;
+    int v = 0;
+    for (; *s; s++)
+    {
+        if (*s < '0' || *s > '9') return -1;
+        v = v * 10 + (*s - '0');
+    }
+    return v;
+}
+
+// The dialog stays open with the reason in place of its title.
+static void _stRefuse(const char* why)
+{
+    OPS_LOG("Settings", "Time not set: %s", why);
+    if (!s_stCtx.title) return;
+    lv_label_set_text(s_stCtx.title, why);
+    lv_obj_set_style_text_color(s_stCtx.title, theme::RED, 0);
+}
+
+static void _onSTSave(lv_event_t* /*e*/)
+{
+    const int hour = _stField(s_stCtx.taHour), minute = _stField(s_stCtx.taMin);
+    const int day  = _stField(s_stCtx.taDay),  month  = _stField(s_stCtx.taMon);
+    const int yy   = _stField(s_stCtx.taYear);
+    // The fields hold local time, with a 2-digit year (YY -> 20YY).
+    int64_t local = 0;
+    if (hour < 0 || minute < 0 || day < 0 || month < 0 || yy < 0 ||
+        !ops::clockrange::fromCivil(2000 + yy, month, day, hour, minute, local))
+    {
+        _stRefuse("Invalid date or time");
+        return;
+    }
+    const int64_t utc = local - (int64_t)ops::config::get().timezoneOffsetHours * 3600;
+    // Not before this firmware was built, nor more than ten years after.
+    const ops::clockrange::Verdict v =
+        utc < 0 ? ops::clockrange::Verdict::TooEarly : ops::clockrange::check((uint64_t)utc);
+    if (v != ops::clockrange::Verdict::Ok)
+    {
+        char date[12], why[40];
+        const bool early = v == ops::clockrange::Verdict::TooEarly;
+        ops::clockrange::formatDate(early ? ops::clockrange::earliest() : ops::clockrange::latest(),
+                                    date, sizeof(date));
+        snprintf(why, sizeof(why), early ? "Too early: before %s" : "Too late: after %s", date);
+        _stRefuse(why);
+        return;
+    }
+    struct timeval tv = { (time_t)utc, 0 };
     settimeofday(&tv, nullptr);
-    OPS_LOG("Settings", "Time set: %04d-%02d-%02d %02d:%02d",
-            t.tm_year + 1900, t.tm_mon + 1, t.tm_mday, t.tm_hour, t.tm_min);
+    OPS_LOG("Settings", "Time set: 20%02d-%02d-%02d %02d:%02d (local)", yy, month, day, hour, minute);
     _delModal(s_stCtx.modal);
     ScreenLauncher::refreshClock();
     ScreenSettings::show();
@@ -1652,6 +1692,7 @@ static void _openSetTimeDialog() {
 
     // Title
     lv_obj_t* title = lv_label_create(panel);
+    s_stCtx.title = title;
     lv_label_set_text(title, "Set Date / Time");
     lv_obj_set_style_text_color(title, theme::ACCENT, 0);
     lv_obj_set_style_text_font(title, &lv_font_montserrat_12, 0);

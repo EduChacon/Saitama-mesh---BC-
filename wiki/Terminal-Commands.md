@@ -16,7 +16,7 @@ Received messages also appear in the Terminal, as do replies from repeaters.
 | `set freq`, `sf`, `bw`, `tx`, `cr`, `af` + value | Set a radio parameter. |
 | `set bt on\|off` | Turn Bluetooth on or off, as in Settings. |
 | `clock [analog]` | Show the time and start the clock screensaver. |
-| `time <epoch-seconds>` | Set the clock. |
+| `time <epoch-seconds>` | Set the clock (UTC seconds since 1970). A time before the firmware was built, or more than 10 years after, is refused. |
 | `memory` | Free memory. |
 | `battery` | Battery voltage and level. |
 | `reboot` | Restart. |
