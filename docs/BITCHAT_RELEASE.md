@@ -75,13 +75,18 @@ Cardputer;** passou nos testes em computador e compila para as duas placas.
     ID, que nenhum aparelho anuncia com outra chave nesse tempo, e nenhuma conversa em curso cede o
     lugar (a ponte guarda oito, no máximo quatro de cada celular; com as oito em curso, ou com quatro
     do próprio celular, a mensagem a um contato novo espera); duas identidades, que podem estar num
-    só aparelho, ainda ocupam as oito e fazem os outros esperarem enquanto continuarem escrevendo;
+    só aparelho, ainda ocupam as oito e fazem os outros esperarem enquanto continuarem escrevendo e
+    até 30 minutos depois;
   - **mensagem ao LoRa só de quem está conectado:** a conversa privada prova o ID do celular, mas não
     a chave nem o apelido anunciados com ele; um aparelho que anunciasse antes o ID de um celular,
     com chave e apelido seus, fazia a mensagem do celular sair com o apelido do aparelho. Agora só
-    manda mensagem ao LoRa o celular conectado direto à ponte, cujo último anúncio chegou pela mesma
-    conexão da conversa privada; os demais recebem `Conecte o Bitchat direto a esta ponte e tente de
-    novo em instantes.`;
+    manda mensagem ao LoRa o celular conectado direto à ponte, cujo último anúncio direto chegou pela
+    mesma conexão da conversa privada; os demais recebem `Conecte o Bitchat direto a esta ponte e
+    tente de novo em instantes.`; a confirmação mostra o apelido com que a mensagem saiu (`Enviado a
+    Fulano pelo LoRa como [Bitchat ana].`); limite conhecido: a ponte só sabe que um pacote veio
+    direto pela contagem de saltos, que o Bitchat não assina, e um aparelho conectado que fique no
+    caminho de um celular e repasse os pacotes dele como diretos ainda faz a mensagem sair com o
+    apelido do aparelho (itens m e n dos limites conhecidos, no README da ponte);
   - **quebras de linha viram espaços** no texto público, para que ninguém forje uma segunda linha
     com outro remetente, também os separadores de linha do Unicode e nos apelidos, recados, `sos` e
     mensagens diretas, nos dois sentidos; linhas da ponte Meshtastic saem como
@@ -115,8 +120,8 @@ Cardputer;** passou nos testes em computador e compila para as duas placas.
     número de conexão não passa de quatro em três minutos (quem conecta e desconecta várias vezes,
     com identidades novas, não enche a lista); chegando a quatro, cede o lugar de presente a
     identidade mais nova de uma conexão anterior, que guarda o ID pelos três minutos enquanto
-    continuar na lista, e o celular que chega não fica de fora por causa delas; uma identidade antiga anunciada numa conexão nova conta
-    como nova.
+    continuar na lista, e o celular que chega não fica de fora por causa delas; uma identidade antiga
+    anunciada numa conexão nova conta como nova.
 - **Hora fora do intervalo:** acertar a hora à mão (Ajustes, `time` no terminal ou o aplicativo)
   recusa uma hora anterior à compilação ou mais de dez anos depois dela, e diz por quê. Antes, um ano
   digitado com dois dígitos ficava guardado e travava a ponte. Uma hora errada que já tenha ficado
