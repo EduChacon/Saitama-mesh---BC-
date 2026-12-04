@@ -52,6 +52,51 @@ do Cardputer ADV, logo abaixo.
 
 ## Novidade desta versão
 
+Ponte MeshCore `bitchat1.2.3`, com as correções de uma revisão geral de segurança e de funcionamento,
+e correções do próprio Saitama apontadas na mesma revisão. **Não foi ligada no T-Deck nem no
+Cardputer;** passou nos testes em computador e compila para as duas placas.
+
+- **Ponte (`bitchat1.2.3`):**
+  - **texto longo do Bitchat chega ao LoRa:** o aplicativo comprime o texto a partir de 100 bytes, e
+    a ponte descartava todo texto comprimido sem contar a perda; agora descomprime antes de ler o
+    comando e de dividir em até três partes;
+  - **ponte em espera continua no túnel** (antes, descartava o que chegava pelo túnel);
+  - **resposta de um contato só com `@apelido`:** o que um favorito escreve ao aparelho sem o
+    `@apelido` fica só no aparelho, e não vai mais ao último celular que lhe escreveu; a primeira
+    mensagem a cada contato leva `(responda com @ana)`; tentativas com nome errado contam no limite;
+  - **quebras de linha viram espaços** no texto público, para que ninguém forje uma segunda linha
+    com outro remetente; linhas da ponte Meshtastic saem como `MT nome@ponte: texto`;
+  - **respostas em português** para `!ponte on`, `off`, `local`, `lora`, `reset` e o estado (agora em
+    duas mensagens, para caber inteiro);
+  - **PIN do Bluetooth:** depois de três pareamentos errados, o aparelho para de aceitar pareamento
+    por dez minutos; depois de seis desde que ligou, só depois de reiniciar;
+  - **conexão do aplicativo:** a última conexão Bluetooth livre fica para o aplicativo MeshCore, que
+    antes podia ficar de fora com três telefones Bitchat conectados;
+  - **enxurradas de pacotes** não param mais a ponte, nem a fazem assinar respostas a pagamentos
+    inventados; depois de 49 dias ligado, as esperas da ponte não voltam mais sozinhas.
+- **Hora fora do intervalo:** acertar a hora à mão (Ajustes, `time` no terminal ou o aplicativo)
+  recusa uma hora anterior à compilação ou mais de dez anos depois dela, e diz por quê. Antes, um ano
+  digitado com dois dígitos ficava guardado e travava a ponte. Uma hora errada que já tenha ficado
+  guardada é corrigida ao acertar a hora certa pelo aplicativo, pelos Ajustes ou pelo GPS.
+- **Favoritos pela chave inteira:** o recado `@Nome` do Bitchat só vai a um favorito cuja chave
+  pública inteira confere (antes, bastavam os 4 primeiros bytes).
+- **Canais apagados:** apagar um canal pela lista do Chat agora o tira do rádio, como já fazia pelos
+  Ajustes, e a posição dele na tabela do MeshCore é reaproveitada (antes, cada exclusão gastava uma
+  das dez). Apagar o canal da ponte passa a ponte para "só Bitchat", em vez de recriá-lo.
+- **Identidade restaurada** (cópia do cartão SD ou senha de armazenamento) renova também a identidade
+  da ponte, como já acontecia ao gerar uma nova.
+- **Respostas da ponte** são reconhecidas por marca própria, e não pelo nome `bridge`: um contato com
+  esse nome é tratado como qualquer outro.
+- **Ajustes que não puderam ser gravados** na memória interna (cheia, por exemplo) agora aparecem no
+  registro como falha, em vez de "salvos".
+- **Terminal:** `set bt on|off` liga ou desliga o Bluetooth, para quando a tela de Ajustes não abre.
+- **Cardputer ADV:** o contador de falhas de memória do Saitama volta a funcionar com a ponte (a ponte
+  substituía o registro dele).
+- **Compilação no GitHub:** ações e `esptool` fixados por versão exata; uma publicação em andamento
+  não é mais cancelada por outro envio.
+
+## Versão anterior
+
 Ponte MeshCore `bitchat1.2`.
 
 - **Túnel: a pessoa do outro lado fica na lista do Bitchat.** O Bitchat tira da lista, 60 segundos
@@ -76,7 +121,7 @@ Ponte MeshCore `bitchat1.2`.
   feitas na lista valem só até desligar.
 - **Não foi ligado no T-Deck nem no Cardputer.**
 
-## Versão anterior
+## Versões anteriores
 
 Ponte MeshCore `bitchat1.1`. É a primeira versão do Saitama com ponte publicada como versão normal,
 e não como pré-lançamento.
@@ -89,8 +134,6 @@ e não como pré-lançamento.
   que só o dono do rádio muda isso.
 - O túnel foi ensaiado pelo autor com a ponte MeshCore (Heltec V3 e T1000-E); **no T-Deck e no
   Cardputer, não foi ligado.**
-
-## Versões anteriores
 
 Ponte MeshCore `bitchat1.0`, a versão revisada por inteiro. **As mudanças não foram ligadas no
 T-Deck nem no Cardputer;** a ponte foi ensaiada pelo autor num Heltec V3 e num T1000-E.

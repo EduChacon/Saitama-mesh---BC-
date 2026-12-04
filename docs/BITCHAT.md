@@ -66,11 +66,15 @@ A partir daí:
 - o que é escrito no canal `bitchat`, no aparelho ou por outro rádio MeshCore, chega aos telefones
   Bitchat próximos como `[MC nome] texto`;
 - texto trazido ao Bitchat por uma ponte Meshtastic (`[MT nome] texto`) também sai no canal, uma
-  vez só, como `MT nome: texto`.
+  vez só, como `MT nome@ponte: texto` (`ponte` é o apelido, no Bitchat, de quem o trouxe);
+- quebras de linha no texto público viram espaços, nos dois sentidos.
 
-O aplicativo MeshCore no telefone continua podendo conectar. O PIN é o do próprio Saitama
-(_Settings_ > _Bluetooth PIN_). Por causa da troca da pilha Bluetooth, um telefone já pareado com o
-Saitama original precisa esquecer o aparelho e parear de novo.
+O aplicativo MeshCore no telefone continua podendo conectar: a última conexão Bluetooth livre fica
+para ele (com o aplicativo desconectado, até dois telefones Bitchat). O PIN é o do próprio Saitama
+(_Settings_ > _Bluetooth PIN_); depois de três pareamentos errados, o aparelho para de aceitar
+pareamento por dez minutos, e depois de seis desde que ligou, só volta a aceitar ao ser reiniciado.
+Por causa da troca da pilha Bluetooth, um telefone já pareado com o Saitama original precisa esquecer
+o aparelho e parear de novo.
 
 ## Estado e comandos
 
@@ -131,10 +135,10 @@ Saitama original precisa esquecer o aparelho e parear de novo.
   `@Fulano texto` manda uma mensagem direta do MeshCore ao contato Fulano, **só se ele tiver a
   estrela de favorito na tela _Contacts_** e não estiver bloqueado (se o aparelho já tiver a chave
   pública inteira do contato, ela precisa conferir toda); a resposta aparece no chat do
-  aparelho e volta ao celular em até 30 minutos, ou a qualquer hora quando começa com `@apelido`. A
-  ponte lê essas mensagens. `!bridge dm off` (ou `!ponte privado off`) desliga. **Túnel:** com duas
-  pontes que se alcançam pelo LoRa, os celulares perto de uma conversam no privado com os perto da
-  outra, de ponta a ponta. Vem ligado; com ele, o apelido de quem está perto do aparelho vai pelo
+  aparelho e volta ao celular quando começa com `@apelido` (a primeira mensagem a cada contato leva
+  no fim `(responda com @ana)`); sem o `@apelido`, fica só no aparelho. A ponte lê essas mensagens.
+  `!bridge dm off` (ou `!ponte privado off`) desliga. **Túnel:** com duas pontes que se alcançam pelo
+  LoRa, os celulares perto de uma conversam no privado com os perto da outra, de ponta a ponta. Vem ligado; com ele, o apelido de quem está perto do aparelho vai pelo
   LoRa. `!bridge tunnel off` (ou `!ponte túnel off`) desliga. Detalhes no
   [guia da ponte MeshCore](https://github.com/EduChacon/Meshcore-Bitchat/blob/main/docs/bitchat/README.md).
 - **Hora pelos anúncios do LoRa:** sem telefone ou GPS com hora, a ponte adota a hora do primeiro

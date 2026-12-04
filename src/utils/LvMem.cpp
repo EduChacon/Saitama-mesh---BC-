@@ -6,6 +6,9 @@
 #include <ops_lv_alloc.h>
 #include <esp_heap_caps.h>
 #include <stdlib.h>
+#if defined(WITH_BITCHAT_BRIDGE) && defined(BRIDGE_HOST_ALLOC_HOOK)
+#include <helpers/bitchat/BridgeDiagnostics.h>
+#endif
 
 namespace ops { namespace lvmem {
 
@@ -29,10 +32,18 @@ static bool _spendReserve()
 #if !OPS_HAS_PSRAM
 // Called by ESP-IDF on any failed heap allocation (LVGL, JSON, BLE...).
 // Runs inside the failing malloc: only record, never allocate or log.
-static void _onAllocFailed(size_t size, uint32_t /*caps*/, const char* /*fn*/)
+// ESP-IDF keeps one such hook: with the Bitchat bridge, this one also calls the bridge's
+// (BRIDGE_HOST_ALLOC_HOOK), which only prints from ROM.
+static void _onAllocFailed(size_t size, uint32_t caps, const char* fn)
 {
     s_failed   = s_failed + 1;
     s_failSize = size;
+#if defined(WITH_BITCHAT_BRIDGE) && defined(BRIDGE_HOST_ALLOC_HOOK)
+    bitchat::allocationFailed(size, caps, fn);
+#else
+    (void)caps;
+    (void)fn;
+#endif
 }
 #endif
 
