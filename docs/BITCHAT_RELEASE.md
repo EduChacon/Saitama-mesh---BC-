@@ -56,14 +56,15 @@ Ponte MeshCore `bitchat1.2.3`, com as correções de uma revisão geral de segur
 e correções do próprio Saitama apontadas na mesma revisão. **Não foi ligada no T-Deck nem no
 Cardputer;** passou nos testes em computador e compila para as duas placas.
 
-A ponte foi conferida, pela leitura do código e sem aparelho, com o Bitchat 2.1.3 para iPhone e 2.2.0
-para Android. Limites achados (itens o a q dos limites conhecidos, no README da ponte): o filtro de
-spam desses aplicativos (iPhone 2.1.1 ou posterior, Android 2.2.0), ligado de fábrica, oculta sem
-avisar parte do texto que vem do LoRa quando o canal está movimentado ou quando a ponte entrega o
-histórico (para ver tudo, desligue o "filtro de spam" na tela de informações do aplicativo); o iPhone
-2.0.0 e o 2.1.0 assinam mensagens de certos tamanhos de um modo que a ponte não confere (convém
-atualizar o aplicativo); e o iPhone 2.1.3 pode mostrar uma mensagem privada a outro celular como
-"Levada por um amigo que talvez encontre o destinatário" sem que a ponte a leve.
+A ponte foi conferida, pela leitura do código e sem aparelho, com o Bitchat 2.1.3 para iPhone e
+2.2.0 para Android. Limites achados (itens o a q dos limites conhecidos, no README da ponte): o
+filtro de spam desses aplicativos (iPhone 2.1.1 ou posterior, Android 2.1.0 ou posterior), ligado de
+fábrica, oculta sem avisar parte do texto que vem do LoRa quando o canal está movimentado ou quando
+a ponte entrega o histórico (para ver tudo, desligue o "filtro de spam" na tela de informações do
+aplicativo); o iPhone 2.0.0 e o 2.1.0 assinam mensagens de certos tamanhos de um modo que a ponte
+não confere (convém atualizar o aplicativo); e o iPhone, desde o 2.0.0, pode mostrar uma mensagem
+privada a outro celular como "Levada por um amigo que talvez encontre o destinatário" sem que a
+ponte a leve.
 
 - **Ponte (`bitchat1.2.3`):**
   - **texto público do Android chega ao LoRa:** o Bitchat do Android escreve o texto público para o
